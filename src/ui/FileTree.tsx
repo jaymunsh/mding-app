@@ -267,13 +267,9 @@ export function FileTree({ appLanguage, workspace, onCollapseSidebar }: FileTree
             type="button"
             disabled={!canPinSelection}
             onClick={() => {
-              const setFilePinned = workspace.setFilePinned
-              if (setFilePinned === undefined) {
-                return
-              }
               void Promise.all(
                 managedSelectedTreeNodes.map((node) =>
-                  setFilePinned(node.id, !shouldUnpinSelection),
+                  workspace.setFilePinned(node.id, !shouldUnpinSelection),
                 ),
               ).then(resetManageMode)
             }}

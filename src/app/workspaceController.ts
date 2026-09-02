@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react"
-import { assertNever } from "../domain/result"
 import { findNode } from "../domain/tree"
 import type { WorkspaceNode, WorkspaceSnapshot } from "../domain/workspace"
 import { type NodeId, NodeKind, type WorkspaceDocument } from "../domain/workspace"
@@ -24,7 +23,7 @@ import {
   restoreDeletedSnapshot,
 } from "./workspaceDeleteActions"
 import { renameSelected } from "./workspaceRenameActions"
-import { initialState, messageFromError, Screen } from "./workspaceState"
+import { initialState, Screen } from "./workspaceState"
 import {
   exportSelectedDocument,
   exportWorkspace,
@@ -65,7 +64,7 @@ export type WorkspaceController = {
   readonly moveSelectedToFolder: (id: NodeId) => Promise<MutationOutcome>
   readonly moveNodesToRoot: (ids: readonly NodeId[]) => Promise<MutationOutcome>
   readonly moveNodesToFolder: (ids: readonly NodeId[], id: NodeId) => Promise<MutationOutcome>
-  readonly setFilePinned?: (id: NodeId, pinned: boolean) => Promise<MutationOutcome>
+  readonly setFilePinned: (id: NodeId, pinned: boolean) => Promise<MutationOutcome>
   readonly importDocumentFiles: (files: readonly File[]) => Promise<void>
   readonly importWorkspaceFile: (file: File) => Promise<void>
   readonly exportSelectedDocument: () => void
@@ -121,24 +120,7 @@ export function useWorkspaceController(): WorkspaceController {
     pendingDeletionCount: pendingDeletion?.nodes.length ?? 0,
     readingProgress: state.readingProgress,
     selectNode: (id) => selectNode(repository, setState, id),
-    selectNodeInTree: async (id) => {
-      try {
-        const nodes = await repository.listNodes()
-        const node = findNode(nodes, id)
-        const document = node?.kind === NodeKind.File ? await repository.getDocument(id) : null
-        setState((current) => ({
-          ...current,
-          nodes,
-          selectedId: id,
-          selectedDocument: document,
-          editBuffer: document?.markdown ?? "",
-          isEditing: false,
-          errorMessage: null,
-        }))
-      } catch (error) {
-        setState((current) => ({ ...current, errorMessage: messageFromError(error) }))
-      }
-    },
+    selectNodeInTree: (id) => selectNode(repository, setState, id, true),
     showBrowser: () => setState((current) => ({ ...current, screen: Screen.Browser })),
     startEditing: () => setState((current) => ({ ...current, isEditing: true })),
     cancelEditing: () =>
@@ -239,16 +221,5 @@ export function useWorkspaceController(): WorkspaceController {
         return { ...current, readingProgress }
       }),
     clearError: () => setState((current) => ({ ...current, errorMessage: null })),
-  }
-}
-
-export function describeScreen(screen: Screen): string {
-  switch (screen) {
-    case Screen.Browser:
-      return "Browser"
-    case Screen.Document:
-      return "Document"
-    default:
-      return assertNever(screen)
   }
 }

@@ -32,6 +32,35 @@ export function buildTree(
   return buildChildren(nodes, null, sortOrder)
 }
 
+/**
+ * Moves nodes that cannot be reached from the root back to the root. A backup whose
+ * parentId points at a missing node — or at a cycle — would otherwise keep the node
+ * in storage while buildTree never shows it, which reads as silent data loss.
+ */
+export function reparentUnreachableNodes(
+  nodes: readonly WorkspaceNode[],
+): readonly WorkspaceNode[] {
+  const childrenByParent = new Map<NodeId | null, WorkspaceNode[]>()
+  for (const node of nodes) {
+    const siblings = childrenByParent.get(node.parentId) ?? []
+    siblings.push(node)
+    childrenByParent.set(node.parentId, siblings)
+  }
+
+  const reachable = new Set<NodeId>()
+  const pending = [...(childrenByParent.get(null) ?? [])]
+  while (pending.length > 0) {
+    const node = pending.pop()
+    if (node === undefined || reachable.has(node.id)) {
+      continue
+    }
+    reachable.add(node.id)
+    pending.push(...(childrenByParent.get(node.id) ?? []))
+  }
+
+  return nodes.map((node) => (reachable.has(node.id) ? node : { ...node, parentId: null }))
+}
+
 export function findNode(nodes: readonly WorkspaceNode[], id: NodeId | null): WorkspaceNode | null {
   if (id === null) {
     return null

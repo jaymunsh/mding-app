@@ -13,3 +13,4 @@ archive/
 .debug-journal.md
 docs/superpowers/
 docs/verification/
+.claude/session/

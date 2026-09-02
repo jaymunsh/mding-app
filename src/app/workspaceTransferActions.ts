@@ -10,7 +10,7 @@ import {
 } from "../storage/importExport"
 import type { WorkspaceRepository } from "../storage/workspaceRepository"
 import { writeLastBackupAt } from "./backupStatus"
-import { messageFromError, type StateSetter } from "./workspaceState"
+import { messageFromError, Screen, type StateSetter } from "./workspaceState"
 
 type DocumentImportRequest = {
   readonly repository: WorkspaceRepository
@@ -28,7 +28,21 @@ export async function importDocumentFiles(request: DocumentImportRequest): Promi
     for (const document of snapshot.documents) {
       await request.repository.saveDocument(document)
     }
-    await refreshNodes(request.repository, request.setState)
+    const nodes = await request.repository.listNodes()
+    const selectedDocument = snapshot.documents[0]
+    if (selectedDocument === undefined) {
+      return
+    }
+    request.setState((current) => ({
+      ...current,
+      nodes,
+      selectedId: selectedDocument.id,
+      selectedDocument,
+      editBuffer: selectedDocument.markdown,
+      isEditing: false,
+      screen: Screen.Document,
+      errorMessage: null,
+    }))
   })
 }
 
@@ -69,11 +83,6 @@ export async function exportWorkspace(
     writeLastBackupAt(lastBackupAt)
     setState((current) => ({ ...current, lastBackupAt }))
   })
-}
-
-async function refreshNodes(repository: WorkspaceRepository, setState: StateSetter): Promise<void> {
-  const nodes = await repository.listNodes()
-  setState((current) => ({ ...current, nodes, errorMessage: null }))
 }
 
 async function withError(setState: StateSetter, operation: () => Promise<void>): Promise<void> {

@@ -145,6 +145,8 @@ const englishMessages = {
   clearWorkspaceHelp: "Delete every local file and folder. App settings are kept.",
   clearWorkspaceConfirm:
     "Delete every file and folder in this workspace? You can undo for 5 seconds after deletion.",
+  importWorkspaceConfirm:
+    "Restoring this backup replaces every file and folder in the current workspace. This cannot be undone. Continue?",
   system: "System",
   theme: "Theme",
   tryAgain: "Try again",
@@ -298,6 +300,8 @@ const koreanMessages = {
   clearWorkspaceHelp: "로컬 파일과 폴더를 모두 삭제합니다. 앱 설정은 유지됩니다.",
   clearWorkspaceConfirm:
     "이 작업공간의 모든 파일과 폴더를 삭제할까요? 삭제 후 5초 동안 실행 취소할 수 있습니다.",
+  importWorkspaceConfirm:
+    "백업을 복원하면 현재 작업공간의 모든 파일과 폴더가 교체됩니다. 되돌릴 수 없습니다. 계속할까요?",
   system: "시스템",
   theme: "테마",
   tryAgain: "다시 시도",

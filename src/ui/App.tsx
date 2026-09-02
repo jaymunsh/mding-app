@@ -116,6 +116,15 @@ export function App() {
     })
   }
 
+  // Restoring a backup clears the whole workspace and there is no undo for it,
+  // so every entry point has to route through this one confirmation.
+  function confirmImportWorkspaceFile(file: File): void {
+    if (!window.confirm(t("importWorkspaceConfirm"))) {
+      return
+    }
+    void workspace.importWorkspaceFile(file)
+  }
+
   function handleDragEnter(event: DragEvent<HTMLDivElement>): void {
     if (!event.dataTransfer.types.includes("Files")) {
       return
@@ -151,7 +160,7 @@ export function App() {
         void workspace.importDocumentFiles(droppedImport.files)
         return
       case DropImportKind.Workspace:
-        void workspace.importWorkspaceFile(droppedImport.file)
+        confirmImportWorkspaceFile(droppedImport.file)
         return
       case DropImportKind.None:
         return
@@ -273,7 +282,7 @@ export function App() {
         onChange={(event) => {
           const file = event.currentTarget.files?.item(0)
           if (file !== null && file !== undefined) {
-            void workspace.importWorkspaceFile(file)
+            confirmImportWorkspaceFile(file)
           }
           event.currentTarget.value = ""
         }}

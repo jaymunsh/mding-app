@@ -183,6 +183,39 @@ describe("App creation actions", () => {
   })
 })
 
+describe("App workspace import", () => {
+  it("asks before a dropped backup replaces the workspace, and honours a refusal", () => {
+    // Given
+    const container = renderApp()
+    const shell = container.querySelector(".app-shell")
+    if (!(shell instanceof HTMLElement)) {
+      throw new Error("Missing app shell")
+    }
+    const backup = new File(["{}"], "mding-2026-09-02.zip", { type: "application/zip" })
+
+    // When
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => false),
+    )
+    act(() => shell.dispatchEvent(createBackupDropEvent(backup)))
+
+    // Then
+    expect(window.confirm).toHaveBeenCalledOnce()
+    expect(mocks.workspace.importWorkspaceFile).not.toHaveBeenCalled()
+
+    // When
+    vi.stubGlobal(
+      "confirm",
+      vi.fn(() => true),
+    )
+    act(() => shell.dispatchEvent(createBackupDropEvent(backup)))
+
+    // Then
+    expect(mocks.workspace.importWorkspaceFile).toHaveBeenCalledWith(backup)
+  })
+})
+
 describe("App update history", () => {
   it("opens the English GitHub changelog externally and marks the release seen", () => {
     const container = renderApp()
@@ -252,4 +285,12 @@ function setInputValue(input: HTMLInputElement, value: string): void {
   }
   valueSetter.call(input, value)
   input.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
+function createBackupDropEvent(file: File): Event {
+  const event = new Event("drop", { bubbles: true, cancelable: true })
+  Object.defineProperty(event, "dataTransfer", {
+    value: { files: [file], types: ["Files"] },
+  })
+  return event
 }

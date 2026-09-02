@@ -122,11 +122,10 @@ export function HtmlPreview({
     window.addEventListener("message", handleMessage)
     return () => {
       window.removeEventListener("message", handleMessage)
-      const finalRatio = readIframeReadingProgress(iframeRef.current)
-      if (finalRatio !== null) {
-        onReadingProgressChange(documentId, finalRatio)
-      }
     }
+    // ponytail: the sandboxed frame is cross-origin, so the last position comes from
+    // the bridge's debounced message and the final sub-second of scrolling is lost.
+    // Shorten progressSaveDelayMs in htmlPreviewBridge.ts if that ever shows.
   }, [documentId, onReadingProgressChange, onSearchResultChange])
 
   useEffect(
@@ -140,6 +139,10 @@ export function HtmlPreview({
     <iframe
       className="html-preview-frame"
       ref={iframeRef}
+      // Imported HTML is untrusted. Without a sandbox a srcdoc frame inherits this
+      // origin and its scripts can read the whole workspace out of IndexedDB.
+      // allow-same-origin must never be added here.
+      sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
       scrolling="yes"
       title="HTML preview"
       srcDoc={preview.srcDoc}
@@ -158,7 +161,13 @@ export function disposeHtmlPreviewFrame(frame: DisposableHtmlPreviewFrame | null
   if (frame === null) {
     return
   }
-  frame.contentWindow?.stop()
+  try {
+    // The sandboxed frame has an opaque origin, so stop() may be denied. Replacing
+    // srcdoc below tears the document down either way.
+    frame.contentWindow?.stop()
+  } catch {
+    // ignore
+  }
   frame.srcdoc = EMPTY_HTML_PREVIEW
 }
 
@@ -198,19 +207,6 @@ function parseHtmlSearchResultMessage(data: unknown): HtmlSearchResult | null {
     activeIndex: data.activeIndex,
     count: data.count,
   }
-}
-
-function readIframeReadingProgress(iframe: HTMLIFrameElement | null): number | null {
-  const frameWindow = iframe?.contentWindow
-  const documentElement = iframe?.contentDocument?.documentElement
-  if (frameWindow === undefined || frameWindow === null || documentElement === undefined) {
-    return null
-  }
-  const maxScrollTop = documentElement.scrollHeight - frameWindow.innerHeight
-  if (maxScrollTop <= 0) {
-    return 0
-  }
-  return clampRatio(frameWindow.scrollY / maxScrollTop)
 }
 
 export async function createHtmlPreviewDocument(

@@ -7,7 +7,7 @@ import {
   type WorkspaceSnapshot,
 } from "../domain/workspace"
 import type { WorkspaceRepository } from "../storage/workspaceRepository"
-import { type ControllerState, initialState, type StateSetter } from "./workspaceState"
+import { type ControllerState, initialState, Screen, type StateSetter } from "./workspaceState"
 import { importDocumentFiles } from "./workspaceTransferActions"
 
 describe("workspace transfer actions", () => {
@@ -32,6 +32,9 @@ describe("workspace transfer actions", () => {
 
     const importedNode = state.nodes.find((item) => item.name === "imported.md")
     expect(importedNode?.parentId).toBeNull()
+    expect(state.selectedId).toBe(importedNode?.id)
+    expect(state.selectedDocument?.markdown).toBe("# Imported")
+    expect(state.screen).toBe(Screen.Document)
   })
 })
 

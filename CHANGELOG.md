@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.3 - 2026-09-02
+
+- Sandbox the HTML preview so an imported document can no longer reach the workspace database or app storage.
+- Confirm before restoring a backup, because it replaces every file and folder and cannot be undone.
+- Recover files a damaged backup would have hidden by returning unreachable items to the workspace root.
+- Open an imported document right away instead of leaving the workspace on the file list.
+- Remove unused workspace helpers and share one selection path between the file tree and the document view.
+
 ## 1.6.2 - 2026-07-18
 
 - Move release history out of the installed app and open the language-specific GitHub changelog in an external browser.

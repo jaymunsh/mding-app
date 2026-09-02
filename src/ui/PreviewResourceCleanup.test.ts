@@ -26,6 +26,24 @@ describe("preview resource cleanup", () => {
     expect(frame.srcdoc).not.toContain("large document")
   })
 
+  it("still clears the frame when the sandboxed window denies stop()", () => {
+    // Given
+    const frame = {
+      contentWindow: {
+        stop: () => {
+          throw new DOMException("cross-origin", "SecurityError")
+        },
+      },
+      srcdoc: "<!doctype html><html><body>large document</body></html>",
+    }
+
+    // When
+    disposeHtmlPreviewFrame(frame)
+
+    // Then
+    expect(frame.srcdoc).not.toContain("large document")
+  })
+
   it("shares one theme observer until the final Mermaid subscriber leaves", () => {
     // Given
     const disconnect = vi.fn()

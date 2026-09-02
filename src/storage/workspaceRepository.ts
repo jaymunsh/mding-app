@@ -1,4 +1,4 @@
-import { getFolderTarget, uniqueName } from "../domain/tree"
+import { getFolderTarget, reparentUnreachableNodes, uniqueName } from "../domain/tree"
 import type { WorkspaceSnapshot } from "../domain/workspace"
 import {
   createNodeId,
@@ -211,7 +211,7 @@ class IndexedDbWorkspaceRepository implements WorkspaceRepository {
     const transaction = database.createReadWriteTransaction()
     await transaction.clearNodes()
     await transaction.clearDocuments()
-    for (const node of normalizedSnapshot.nodes) {
+    for (const node of reparentUnreachableNodes(normalizedSnapshot.nodes)) {
       await transaction.saveNode(node)
     }
     for (const document of normalizedSnapshot.documents) {

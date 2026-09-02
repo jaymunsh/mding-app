@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { buildTree, getFolderTarget, moveNodesToParent, TreeSortOrder, uniqueName } from "./tree"
+import {
+  buildTree,
+  getFolderTarget,
+  moveNodesToParent,
+  reparentUnreachableNodes,
+  TreeSortOrder,
+  uniqueName,
+} from "./tree"
 import { createNodeId, NodeKind, type WorkspaceNode } from "./workspace"
 
 function node(kind: NodeKind, name: string, parentId: WorkspaceNode["parentId"]): WorkspaceNode {
@@ -135,5 +142,29 @@ describe("workspace tree", () => {
       throw new Error("Expected descendant target to be rejected.")
     }
     expect(result.message).toBe("Cannot move into itself.")
+  })
+
+  it("moves nodes the root cannot reach back to the root", () => {
+    // Given
+    const missingParentId = createNodeId()
+    const folder = node(NodeKind.Folder, "Notes", null)
+    const child = { ...node(NodeKind.File, "Kept.md", folder.id) }
+    const orphan = { ...node(NodeKind.File, "Orphan.md", missingParentId) }
+    const cycleLeft = node(NodeKind.Folder, "Left", null)
+    const cycleRight = node(NodeKind.Folder, "Right", cycleLeft.id)
+    const cycled = [{ ...cycleLeft, parentId: cycleRight.id }, cycleRight]
+
+    // When
+    const repaired = reparentUnreachableNodes([folder, child, orphan, ...cycled])
+    const names = buildTree(repaired).flatMap(function collect(item): readonly string[] {
+      return [item.name, ...item.children.flatMap(collect)]
+    })
+
+    // Then
+    expect(names).toEqual(
+      expect.arrayContaining(["Notes", "Kept.md", "Orphan.md", "Left", "Right"]),
+    )
+    expect(repaired.find((item) => item.id === orphan.id)?.parentId).toBeNull()
+    expect(repaired.find((item) => item.id === child.id)?.parentId).toBe(folder.id)
   })
 })

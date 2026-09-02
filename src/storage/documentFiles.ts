@@ -8,11 +8,6 @@ import {
   type WorkspaceSnapshot,
 } from "../domain/workspace"
 
-export type MarkdownImport = {
-  readonly name: string
-  readonly markdown: string
-}
-
 export type DocumentFileImport = {
   readonly name: string
   readonly content: string
@@ -41,18 +36,6 @@ export function documentFilename(name: string, format: DocumentFormatValue): str
     default:
       return assertNever(format)
   }
-}
-
-export async function parseMarkdownFiles(
-  files: readonly File[],
-): Promise<readonly MarkdownImport[]> {
-  const markdownFiles = files.filter((file) => isMarkdownFilename(file.name))
-  return Promise.all(
-    markdownFiles.map(async (file) => ({
-      name: file.name,
-      markdown: await file.text(),
-    })),
-  )
 }
 
 export async function parseDocumentFiles(
@@ -85,20 +68,6 @@ export function createDocumentFileBlob(document: WorkspaceSnapshot["documents"][
     default:
       return assertNever(document.format)
   }
-}
-
-export function createSnapshotFromMarkdown(
-  imports: readonly MarkdownImport[],
-  parentId: NodeId | null,
-): WorkspaceSnapshot {
-  return createSnapshotFromDocumentFiles(
-    imports.map((item) => ({
-      name: item.name,
-      content: item.markdown,
-      format: DocumentFormat.Markdown,
-    })),
-    parentId,
-  )
 }
 
 export function createSnapshotFromDocumentFiles(

@@ -2,32 +2,20 @@ import { describe, expect, it } from "vitest"
 import { DocumentFormat, NodeKind } from "../domain/workspace"
 import {
   createSnapshotFromDocumentFiles,
-  createSnapshotFromMarkdown,
   createWorkspaceBackupBlob,
   formatBackupDate,
   parseDocumentFiles,
-  parseMarkdownFiles,
   parseWorkspaceBackupFile,
   parseWorkspaceBackupJson,
   readStoredZipEntryNames,
 } from "./importExport"
 
 describe("workspace import and export helpers", () => {
-  it("reads only Markdown files from a mixed file selection", async () => {
-    const markdown = new File(["# Hello"], "hello.md", { type: "text/markdown" })
-    const markdownLong = new File(["# Long"], "hello.markdown", { type: "text/markdown" })
-    const text = new File(["skip"], "notes.txt", { type: "text/plain" })
-
-    const imports = await parseMarkdownFiles([markdown, markdownLong, text])
-
-    expect(imports).toEqual([
-      { name: "hello.md", markdown: "# Hello" },
-      { name: "hello.markdown", markdown: "# Long" },
-    ])
-  })
-
   it("creates a valid snapshot from imported Markdown files", () => {
-    const snapshot = createSnapshotFromMarkdown([{ name: "hello.md", markdown: "# Hello" }], null)
+    const snapshot = createSnapshotFromDocumentFiles(
+      [{ name: "hello.md", content: "# Hello", format: DocumentFormat.Markdown }],
+      null,
+    )
 
     expect(snapshot.nodes).toHaveLength(1)
     expect(snapshot.documents).toHaveLength(1)
@@ -41,10 +29,13 @@ describe("workspace import and export helpers", () => {
     const html = new File(["<h1>Hello</h1>"], "page.html", { type: "text/html" })
     const text = new File(["skip"], "notes.txt", { type: "text/plain" })
 
-    const imports = await parseDocumentFiles([markdown, html, text])
+    const markdownLong = new File(["# Long"], "hello.markdown", { type: "text/markdown" })
+
+    const imports = await parseDocumentFiles([markdown, markdownLong, html, text])
 
     expect(imports).toEqual([
       { name: "hello.md", content: "# Hello", format: DocumentFormat.Markdown },
+      { name: "hello.markdown", content: "# Long", format: DocumentFormat.Markdown },
       { name: "page.html", content: "<h1>Hello</h1>", format: DocumentFormat.Html },
     ])
   })
@@ -64,7 +55,10 @@ describe("workspace import and export helpers", () => {
 
   it("parses legacy JSON workspace backups at the input boundary", () => {
     // Given
-    const snapshot = createSnapshotFromMarkdown([{ name: "hello.md", markdown: "# Hello" }], null)
+    const snapshot = createSnapshotFromDocumentFiles(
+      [{ name: "hello.md", content: "# Hello", format: DocumentFormat.Markdown }],
+      null,
+    )
     const legacySnapshot = {
       nodes: snapshot.nodes.map((node) => ({
         id: node.id,
@@ -92,7 +86,10 @@ describe("workspace import and export helpers", () => {
 
   it("preserves a current pinned file through backup export and import", async () => {
     // Given
-    const snapshot = createSnapshotFromMarkdown([{ name: "pinned.md", markdown: "# Pinned" }], null)
+    const snapshot = createSnapshotFromDocumentFiles(
+      [{ name: "pinned.md", content: "# Pinned", format: DocumentFormat.Markdown }],
+      null,
+    )
     const pinnedSnapshot = {
       ...snapshot,
       nodes: snapshot.nodes.map((node) => ({ ...node, pinned: true })),
@@ -126,7 +123,10 @@ describe("workspace import and export helpers", () => {
 
   it("restores workspace snapshots from zip backups", async () => {
     // Given
-    const snapshot = createSnapshotFromMarkdown([{ name: "hello.md", markdown: "# Hello" }], null)
+    const snapshot = createSnapshotFromDocumentFiles(
+      [{ name: "hello.md", content: "# Hello", format: DocumentFormat.Markdown }],
+      null,
+    )
     const blob = createWorkspaceBackupBlob(snapshot)
     const file = new File([blob], "mding-backup.zip", { type: "application/zip" })
 
@@ -140,7 +140,10 @@ describe("workspace import and export helpers", () => {
 
   it("still restores workspace snapshots from legacy JSON backup files", async () => {
     // Given
-    const snapshot = createSnapshotFromMarkdown([{ name: "hello.md", markdown: "# Hello" }], null)
+    const snapshot = createSnapshotFromDocumentFiles(
+      [{ name: "hello.md", content: "# Hello", format: DocumentFormat.Markdown }],
+      null,
+    )
     const file = new File([JSON.stringify(snapshot)], "mding-backup.json", {
       type: "application/json",
     })

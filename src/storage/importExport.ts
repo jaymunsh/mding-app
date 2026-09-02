@@ -12,13 +12,10 @@ export {
   createDocumentFileBlob,
   createMarkdownFileBlob,
   createSnapshotFromDocumentFiles,
-  createSnapshotFromMarkdown,
   type DocumentFileImport,
   isHtmlFilename,
   isMarkdownFilename,
-  type MarkdownImport,
   parseDocumentFiles,
-  parseMarkdownFiles,
 } from "./documentFiles"
 export { readStoredZipEntryNames }
 

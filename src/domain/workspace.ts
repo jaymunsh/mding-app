@@ -92,10 +92,6 @@ export function createNodeId(): NodeId {
   return NodeIdSchema.parse(crypto.randomUUID())
 }
 
-export function isMarkdownFile(node: WorkspaceNode): boolean {
-  return node.kind === NodeKind.File && node.name.toLowerCase().endsWith(".md")
-}
-
 export function isEditableDocument(document: WorkspaceDocument | null): boolean {
   return document?.format === DocumentFormat.Markdown
 }

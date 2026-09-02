@@ -63,6 +63,9 @@ export async function selectNode(
   repository: WorkspaceRepository,
   setState: StateSetter,
   id: NodeId,
+  // Selecting from the tree keeps the current screen so the sidebar does not jump
+  // to the document view on a plain highlight.
+  keepScreen = false,
 ): Promise<void> {
   try {
     const nodes = await repository.listNodes()
@@ -75,7 +78,7 @@ export async function selectNode(
       selectedDocument: document,
       editBuffer: document?.markdown ?? "",
       isEditing: false,
-      screen: node?.kind === NodeKind.File ? Screen.Document : current.screen,
+      screen: !keepScreen && node?.kind === NodeKind.File ? Screen.Document : current.screen,
       errorMessage: null,
     }))
   } catch (error) {
