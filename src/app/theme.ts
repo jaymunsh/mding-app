@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod/mini"
 
 export const ThemePreference = {
   System: "system",
@@ -15,13 +15,13 @@ const ThemePreferenceSchema = z.union([
 ])
 
 const themeStorageKey = "mding.theme"
-const lightThemeColor = "#fbfaf5"
-const darkThemeColor = "#111210"
+const lightThemeColor = "#f8f6ef"
+const darkThemeColor = "#191a17"
 
 export function readThemePreference(): ThemePreference {
-  return ThemePreferenceSchema.catch(ThemePreference.System).parse(
-    localStorage.getItem(themeStorageKey),
-  )
+  return z
+    .catch(ThemePreferenceSchema, ThemePreference.System)
+    .parse(localStorage.getItem(themeStorageKey))
 }
 
 export function saveThemePreference(preference: ThemePreference): void {
