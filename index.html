@@ -8,13 +8,17 @@
       content="A local-first Markdown workspace for iOS, iPadOS, and macOS."
     />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#fbfaf5" />
+    <meta name="theme-color" content="#f8f6ef" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="mding" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <style>
+      html {
+        background: #f8f6ef;
+      }
+
       #root {
         min-height: 100dvh;
       }
@@ -29,6 +33,10 @@
       }
 
       @media (prefers-color-scheme: dark) {
+        html {
+          background: #191a17;
+        }
+
         .boot-shell {
           color: #f3f4ed;
           background: #111210;
@@ -38,6 +46,7 @@
     <title>mding</title>
   </head>
   <body>
+    <div class="top-inset" aria-hidden="true"></div>
     <div id="root"><div class="boot-shell">mding</div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

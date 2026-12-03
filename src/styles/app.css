@@ -26,7 +26,7 @@
   --space-8: 32px;
   font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text-primary);
-  background: var(--surface-primary);
+  background: var(--surface-secondary);
 }
 
 :root[data-theme="dark"] {
@@ -87,6 +87,24 @@ body,
 
 body {
   overflow: hidden;
+  background: var(--surface-secondary);
+}
+
+/* iOS 26 Safari tints its status bar from body or a fixed element touching the top edge;
+   without one it blurs whatever scrolls underneath. Keep a solid strip there. */
+.top-inset {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 200;
+  height: env(safe-area-inset-top);
+  background: var(--surface-secondary);
+  pointer-events: none;
+}
+
+body:has(.preview-focus) .top-inset {
+  background: var(--surface-primary);
 }
 
 button,

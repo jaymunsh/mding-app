@@ -16,4 +16,13 @@ describe("mobile safe-area styles", () => {
       '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />',
     )
   })
+
+  it("paints the iOS status bar area with the top bar color instead of blurred content", () => {
+    expect(indexHtml).toContain('<div class="top-inset" aria-hidden="true"></div>')
+    expect(appCss).toMatch(
+      /\.top-inset\s*\{[^}]*position:\s*fixed;[^}]*height:\s*env\(safe-area-inset-top\);[^}]*background:\s*var\(--surface-secondary\);/s,
+    )
+    expect(appCss).toMatch(/body\s*\{[^}]*background:\s*var\(--surface-secondary\);/s)
+    expect(indexHtml).toContain('<meta name="theme-color" content="#f8f6ef" />')
+  })
 })
