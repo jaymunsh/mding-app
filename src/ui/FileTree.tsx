@@ -200,7 +200,7 @@ export function FileTree({ appLanguage, workspace, onCollapseSidebar }: FileTree
         <div className="empty-state">{translate(appLanguage, "createMarkdownStart")}</div>
       ) : (
         <div
-          role="tree"
+          role="group"
           aria-label={translate(appLanguage, "workspaceFiles")}
           className={dragTargetId === ROOT_DRAG_TARGET ? "tree-list root-drag-target" : "tree-list"}
           onDragEnter={handleTreeDragEnter}
