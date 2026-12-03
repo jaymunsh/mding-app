@@ -3,13 +3,15 @@ import {
   type PointerEvent as ReactPointerEvent,
   useState,
 } from "react"
-import { z } from "zod"
+import { z } from "zod/mini"
 
 const SIDEBAR_MIN_WIDTH = 232
 const SIDEBAR_MAX_WIDTH = 340
 const sidebarWidthKey = "mding.sidebarWidth"
 const sidebarCollapsedKey = "mding.sidebarCollapsed"
-const SidebarWidthSchema = z.coerce.number().min(SIDEBAR_MIN_WIDTH).max(SIDEBAR_MAX_WIDTH)
+const SidebarWidthSchema = z.coerce
+  .number()
+  .check(z.minimum(SIDEBAR_MIN_WIDTH), z.maximum(SIDEBAR_MAX_WIDTH))
 
 export type SidebarLayout = {
   readonly width: number
@@ -22,7 +24,7 @@ export type SidebarLayout = {
 
 export function useSidebarLayout(): SidebarLayout {
   const [width, setWidth] = useState(() =>
-    SidebarWidthSchema.catch(292).parse(localStorage.getItem(sidebarWidthKey)),
+    z.catch(SidebarWidthSchema, 292).parse(localStorage.getItem(sidebarWidthKey)),
   )
   const [isCollapsed, setIsCollapsed] = useState(
     () => localStorage.getItem(sidebarCollapsedKey) === "true",

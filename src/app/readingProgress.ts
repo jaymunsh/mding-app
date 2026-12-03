@@ -1,9 +1,9 @@
-import { z } from "zod"
+import { z } from "zod/mini"
 
 const readingProgressStorageKey = "mding.readingProgress.v1"
 const minimumVisibleRatio = 0.005
 const minimumUpdateDelta = 0.002
-const ReadingProgressMapSchema = z.record(z.string(), z.number().min(0).max(1))
+const ReadingProgressMapSchema = z.record(z.string(), z.number().check(z.minimum(0), z.maximum(1)))
 
 export type ReadingProgressMap = Readonly<Record<string, number>>
 

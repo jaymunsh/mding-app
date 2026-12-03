@@ -1,4 +1,4 @@
-import { z } from "zod"
+import { z } from "zod/mini"
 
 // allow: SIZE_OK — bilingual UI message catalog is intentionally one typed data table.
 
@@ -358,9 +358,9 @@ export function translateAppMessage(language: AppLanguage, message: string): str
 }
 
 export function readLanguagePreference(): LanguagePreference {
-  const parsedPreference = LanguagePreferenceSchema.catch(LanguagePreference.English).parse(
-    localStorage.getItem(languageStorageKey),
-  )
+  const parsedPreference = z
+    .catch(LanguagePreferenceSchema, LanguagePreference.English)
+    .parse(localStorage.getItem(languageStorageKey))
   return parsedPreference === LanguagePreference.System
     ? LanguagePreference.English
     : parsedPreference

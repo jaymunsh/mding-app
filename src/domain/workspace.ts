@@ -1,4 +1,8 @@
-import { z } from "zod"
+import { en } from "zod/locales"
+import { z } from "zod/mini"
+
+// zod/mini ships without messages; keep the readable English errors shown on failed imports.
+z.config(en())
 
 export const NodeKind = {
   File: "file",
@@ -14,7 +18,7 @@ export const DocumentFormat = {
 
 export type DocumentFormat = (typeof DocumentFormat)[keyof typeof DocumentFormat]
 
-export const NodeIdSchema = z.string().uuid().brand<"NodeId">()
+export const NodeIdSchema = z.uuid().brand<"NodeId">()
 export type NodeId = z.infer<typeof NodeIdSchema>
 
 type WorkspaceNodeFields = {
@@ -52,22 +56,25 @@ export type WorkspaceSnapshot = {
   readonly documents: readonly WorkspaceDocument[]
 }
 
+const Timestamp = z.int().check(z.nonnegative())
+
 const WorkspaceNodeBaseSchema = z.object({
   id: NodeIdSchema,
-  parentId: NodeIdSchema.nullable(),
-  name: z.string().min(1),
-  createdAt: z.number().int().nonnegative(),
-  updatedAt: z.number().int().nonnegative(),
+  parentId: z.nullable(NodeIdSchema),
+  name: z.string().check(z.minLength(1)),
+  createdAt: Timestamp,
+  updatedAt: Timestamp,
 })
 
-const WorkspaceFileNodeSchema = WorkspaceNodeBaseSchema.extend({
+const WorkspaceFileNodeSchema = z.extend(WorkspaceNodeBaseSchema, {
   kind: z.literal(NodeKind.File),
-  pinned: z.boolean().default(false),
+  pinned: z._default(z.boolean(), false),
 })
 
-const WorkspaceFolderNodeSchema = WorkspaceNodeBaseSchema.extend({
+const WorkspaceFolderNodeSchema = z.strictObject({
+  ...WorkspaceNodeBaseSchema.shape,
   kind: z.literal(NodeKind.Folder),
-}).strict()
+})
 
 export const WorkspaceNodeSchema = z.discriminatedUnion("kind", [
   WorkspaceFileNodeSchema,
@@ -77,10 +84,11 @@ export const WorkspaceNodeSchema = z.discriminatedUnion("kind", [
 export const WorkspaceDocumentSchema = z.object({
   id: NodeIdSchema,
   markdown: z.string(),
-  format: z
-    .union([z.literal(DocumentFormat.Html), z.literal(DocumentFormat.Markdown)])
-    .default(DocumentFormat.Markdown),
-  updatedAt: z.number().int().nonnegative(),
+  format: z._default(
+    z.union([z.literal(DocumentFormat.Html), z.literal(DocumentFormat.Markdown)]),
+    DocumentFormat.Markdown,
+  ),
+  updatedAt: Timestamp,
 })
 
 export const WorkspaceSnapshotSchema = z.object({
