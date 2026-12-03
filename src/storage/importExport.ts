@@ -10,11 +10,7 @@ import { createStoredZipBlob, readStoredZipEntries, readStoredZipEntryNames } fr
 
 export {
   createDocumentFileBlob,
-  createMarkdownFileBlob,
   createSnapshotFromDocumentFiles,
-  type DocumentFileImport,
-  isHtmlFilename,
-  isMarkdownFilename,
   parseDocumentFiles,
 } from "./documentFiles"
 export { readStoredZipEntryNames }
