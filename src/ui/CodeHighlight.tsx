@@ -137,7 +137,7 @@ function loadShiki(): Promise<ShikiHighlighter> {
   if (shikiHighlighterPromise === null) {
     shikiHighlighterPromise = Promise.all([
       import("shiki/core"),
-      import("shiki/engine/oniguruma"),
+      import("shiki/engine/javascript"),
       import("shiki/dist/themes/github-dark.mjs"),
       import("shiki/dist/langs/bash.mjs"),
       import("shiki/dist/langs/css.mjs"),
@@ -178,7 +178,7 @@ function loadShiki(): Promise<ShikiHighlighter> {
         yaml,
       ]) =>
         core.createHighlighterCore({
-          engine: engine.createOnigurumaEngine(import("shiki/wasm")),
+          engine: engine.createJavaScriptRegexEngine(),
           langs: [
             bash.default,
             css.default,
