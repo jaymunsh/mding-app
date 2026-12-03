@@ -199,8 +199,7 @@ export function FileTree({ appLanguage, workspace, onCollapseSidebar }: FileTree
       {tree.length === 0 ? (
         <div className="empty-state">{translate(appLanguage, "createMarkdownStart")}</div>
       ) : (
-        <div
-          role="group"
+        <section
           aria-label={translate(appLanguage, "workspaceFiles")}
           className={dragTargetId === ROOT_DRAG_TARGET ? "tree-list root-drag-target" : "tree-list"}
           onDragEnter={handleTreeDragEnter}
@@ -251,7 +250,7 @@ export function FileTree({ appLanguage, workspace, onCollapseSidebar }: FileTree
               <FileTreeRow key={node.id} node={node} depth={0} context={rowContext} />
             ))}
           </section>
-        </div>
+        </section>
       )}
 
       {moveToast === null ? null : (
