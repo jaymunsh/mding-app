@@ -23,7 +23,7 @@ const guideCopy = {
     dialog: "빠른 가이드",
     close: "가이드 닫기",
     workspaceTitle: "바로가기와 집중 읽기",
-    pins: "고정 바로가기",
+    pins: "고정 작업공간에 바로가기",
     namedCreation: "이름을 입력",
     dragFeedback: "성공 메시지가 표시",
     invalidDrops: "이동 성공 메시지도 표시하지 않습니다",
@@ -138,7 +138,7 @@ ${longMarkdown}`
     mimeType: "text/markdown",
     buffer: Buffer.from(markdown),
   })
-  await page.getByText("long.md").click()
+  await page.getByRole("heading", { name: "long.md" }).waitFor()
   await page.locator(".markdown-body strong", { hasText: "Bold text" }).waitFor()
   await page.locator(".markdown-preview hr").waitFor()
   await page.locator(".markdown-body img").waitFor()
