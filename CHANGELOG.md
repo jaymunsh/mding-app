@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.4 - 2026-12-08
+
+- Stop the status bar area from blurring in the iOS Home Screen app by keeping a fixed strip at the very top that matches the top bar color.
+- Use one top bar color for the page background, browser theme color, and app manifest in light and dark mode, including focused reading.
+- Load less JavaScript on first open and use a lighter code highlighting engine, shrinking the offline cache by about 600 KB with the same highlighting results.
+- Raise the contrast of secondary text and give the file list a correct accessible label.
+- Remove unused internal helpers.
+
 ## 1.6.3 - 2026-09-02
 
 - Sandbox the HTML preview so an imported document can no longer reach the workspace database or app storage.
