@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.5 - 2026-12-08
+
+- Fix the top of the iOS 27 Home Screen app still looking blurred by giving the top strip a minimum height regardless of the status bar setting.
+
 ## 1.6.4 - 2026-12-08
 
 - Stop the status bar area from blurring in the iOS Home Screen app by keeping a fixed strip at the very top that matches the top bar color.
