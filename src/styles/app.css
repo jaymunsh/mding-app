@@ -98,7 +98,9 @@ body {
   right: 0;
   left: 0;
   z-index: 200;
-  height: env(safe-area-inset-top);
+  /* With the default status bar style the inset reads 0 in Home Screen apps, and iOS 27
+     only tints from a fixed strip at least 6px tall, so keep the top bar's 12px padding. */
+  height: max(env(safe-area-inset-top), 12px);
   background: var(--surface-secondary);
   pointer-events: none;
 }
@@ -1927,7 +1929,7 @@ details.markdown-callout > summary::marker {
   }
 
   .screen-document .document-header {
-    padding-top: calc(var(--space-2) + env(safe-area-inset-top));
+    padding-top: max(calc(var(--space-2) + env(safe-area-inset-top)), 12px);
   }
 
   .screen-document .document-edge-swipe-zone {
@@ -2041,6 +2043,10 @@ details.markdown-callout > summary::marker {
 .preview-focus .markdown-preview,
 .preview-focus .html-preview {
   grid-row: 1;
+}
+
+.preview-focus .html-preview {
+  padding-top: max(env(safe-area-inset-top), 12px);
 }
 
 .preview-focus-exit {
